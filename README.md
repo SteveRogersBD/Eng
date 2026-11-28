@@ -6,7 +6,7 @@ This is a single Next.js App Router application. No Supabase client SDK or Supab
 
 ## Quick start
 
-Use Node.js 22 or newer, PostgreSQL 15 or newer, and a private S3-compatible bucket. PostgreSQL 17 is used in CI.
+Use Node.js 22.12+ or 24 LTS, PostgreSQL 15 or newer, and a private S3-compatible bucket. PostgreSQL 17 is used in CI.
 
 ```powershell
 npm ci
@@ -128,7 +128,7 @@ The suite covers authorization, protected routes, CSRF, input limits, invite red
 
 Without `DATABASE_TEST_URL`, workflow integration tests execute the SQL migration and repositories in embedded PostgreSQL (PGlite, development-only). With that variable set, the same tests use `pg` against PostgreSQL in a randomly named test schema and drop only that schema afterward. Use a disposable test database and an account permitted to create/drop schemas. GitHub Actions provisions PostgreSQL 17 and runs lint, typecheck, tests, and the production build on pushes and pull requests. The workflow file is configured; a hosted Actions run has not been triggered here.
 
-Local validation has passed 40 tests, TypeScript, ESLint, and a production build. The public home/sign-in pages and signed-out library redirect were visually checked in Chrome. Live Supabase database/storage access, browser PDF rendering from the target bucket, cross-origin PUT behavior, authenticated UI workflows, and an external deployment still require a configured environment; mocked storage tests do not establish provider compatibility.
+Local validation has passed 41 tests, TypeScript, ESLint, and a production build. The public home/sign-in pages and signed-out library redirect were visually checked in Chrome. Live Supabase database/storage access, browser PDF rendering from the target bucket, cross-origin PUT behavior, authenticated UI workflows, and an external deployment still require a configured environment; mocked storage tests do not establish provider compatibility.
 
 ## Deployment preparation
 
