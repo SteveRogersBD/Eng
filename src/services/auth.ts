@@ -15,3 +15,13 @@ export async function rateLimitAuth(action: string, email: string, address: stri
   assert(allowedAccount && allowedAddress, 429, "RATE_LIMITED", "Too many attempts. Try again in 15 minutes.");
 }
 
+export async function login(input: { email: string; password: string }, address: string) {
+  await rateLimitAuth("login", input.email, address);
+  const account = await users.findAccount(input.email);
+  const valid = await compare(input.password, account?.passwordHash ?? dummyHash);
+  assert(account?.active && valid, 401, "INVALID_CREDENTIALS", "The email or password is incorrect.");
+  const { passwordHash: _hash, ...user } = account;
+  void _hash;
+  return user;
+}
+
