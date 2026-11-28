@@ -114,6 +114,12 @@ describe("validation", () => {
       invitation: "a".repeat(64),
     };
     expect(registerSchema.safeParse(valid).success).toBe(true);
+    expect(
+      registerSchema.safeParse({ ...valid, password: "demo1234" }).success,
+    ).toBe(true);
+    expect(
+      registerSchema.safeParse({ ...valid, password: "demo123" }).success,
+    ).toBe(false);
     expect(registerSchema.safeParse({ ...valid, role: "ADMIN" }).success).toBe(
       false,
     );
