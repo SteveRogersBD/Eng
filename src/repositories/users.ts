@@ -54,3 +54,7 @@ export async function lockUser(id: string, sql: Sql): Promise<User | undefined> 
   return (await query<User>(`SELECT ${publicColumns} FROM users WHERE id=$1 FOR UPDATE`, [id], sql)).rows[0];
 }
 
+export async function activeAdminCount(sql: Sql): Promise<number> {
+  return (await query<{ count: number }>(`SELECT count(*)::int AS count FROM users WHERE role='ADMIN' AND active=true`, [], sql)).rows[0].count;
+}
+
