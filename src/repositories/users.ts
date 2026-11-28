@@ -39,3 +39,9 @@ export async function throttle(keyHash: string, limit: number): Promise<boolean>
   return result.rows[0].attempts <= limit;
 }
 
+export async function listUsers(page: number) {
+  const users = await query<User>(`SELECT ${publicColumns} FROM users ORDER BY created_at DESC,id LIMIT 20 OFFSET $1`, [(page - 1) * 20]);
+  const total = await query<{ total: number }>(`SELECT count(*)::int AS total FROM users`);
+  return { users: users.rows, total: total.rows[0].total, page, pageSize: 20 };
+}
+
