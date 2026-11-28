@@ -12,3 +12,6 @@ export async function PATCH(request: Request, context: Context) {
   return api(request, async () => editPaper(await authenticated(), uuid.parse((await context.params).id), await body(request, paperSchema)));
 }
 
+export async function DELETE(request: Request, context: Context) {
+  return api(request, async () => { await removePaper(await authenticated(), uuid.parse((await context.params).id)); return { deleted: true }; });
+}
