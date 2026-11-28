@@ -68,3 +68,7 @@ export async function completeUpload(id: string, paperId: string, sql: Sql) {
   await query(`UPDATE uploads SET completed=true,paper_id=$2 WHERE id=$1`, [id,paperId], sql);
 }
 
+export async function queueCleanup(key: string, sql: Sql, availableAt = new Date()) {
+  await query(`INSERT INTO file_cleanup(file_key,available_at) VALUES($1,$2) ON CONFLICT(file_key) DO UPDATE SET available_at=GREATEST(file_cleanup.available_at,excluded.available_at)`, [key,availableAt], sql);
+}
+
