@@ -7,7 +7,7 @@ export const email = z
   .transform((value) => value.toLowerCase().trim());
 export const password = z
   .string()
-  .min(12, "Use at least 12 characters.")
+  .min(8, "Use at least 8 characters.")
   .refine(
     (value) => Buffer.byteLength(value, "utf8") <= 72,
     "Use at most 72 UTF-8 bytes.",
