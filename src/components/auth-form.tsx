@@ -71,7 +71,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           type="password"
           autoComplete={register ? "new-password" : "current-password"}
           required
-          minLength={register ? 12 : 1}
+          minLength={register ? 8 : 1}
           maxLength={72}
           aria-describedby={register ? "password-help" : undefined}
         />
@@ -79,7 +79,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       {register && (
         <>
           <p id="password-help" className="field-hint">
-            At least 12 characters, up to 72 UTF-8 bytes. Use a unique password.
+            At least 8 characters, up to 72 UTF-8 bytes. Use a unique password.
           </p>
           <label>
             Invitation code
