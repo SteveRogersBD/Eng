@@ -16,3 +16,7 @@ export async function redeemInvite(email: string, tokenHash: string, sql: Sql): 
   return result.rows.length === 1;
 }
 
+export async function createInvite(email: string, tokenHash: string, sql?: Sql) {
+  await query(`INSERT INTO invitations (email,token_hash,expires_at) VALUES ($1,$2,now() + interval '7 days')`, [email, tokenHash], sql);
+}
+
