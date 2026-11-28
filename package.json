@@ -1,0 +1,20 @@
+{
+  "name": "truman-english-repository",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "db:admin": "tsx --env-file-if-exists=.env.local scripts/admin.ts",
+    "db:invite": "tsx --env-file-if-exists=.env.local scripts/invite.ts",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "storage:cleanup": "tsx --env-file-if-exists=.env.local scripts/cleanup.ts"
+  }
+}
