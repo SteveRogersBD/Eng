@@ -83,3 +83,7 @@ export async function cleanupExpiredUploads(sql: Sql) {
   await query(`DELETE FROM invitations WHERE expires_at < now() - interval '30 days'`, [], sql);
 }
 
+export async function claimCleanup(sql: Sql) {
+  return (await query<{ fileKey: string }>(`SELECT file_key AS "fileKey" FROM file_cleanup WHERE available_at <= now() ORDER BY available_at LIMIT 50 FOR UPDATE SKIP LOCKED`, [], sql)).rows;
+}
+
