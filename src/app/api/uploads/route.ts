@@ -4,5 +4,13 @@ import { beginUpload } from "@/services/papers";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  return api(request, async () => beginUpload(await authenticated(), await body(request, beginUploadSchema)), 201);
+  return api(
+    request,
+    async () =>
+      beginUpload(
+        await authenticated(),
+        await body(request, beginUploadSchema),
+      ),
+    201,
+  );
 }
