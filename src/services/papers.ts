@@ -26,3 +26,17 @@ export async function paperDetails(actor: User, id: string): Promise<Paper> {
   return publicPaper(paper);
 }
 
+export async function beginUpload(actor: User, input: { size: number; sha256: string }) {
+  requireUser(actor);
+  const id = randomUUID();
+  const upload = { id, ownerId: actor.id, stagingKey: `staging/${actor.id}/${id}.pdf`, finalKey: `papers/${actor.id}/${id}.pdf`, expectedSize: input.size, expectedSha256: input.sha256, expiresAt: new Date(Date.now() + UPLOAD_SECONDS * 1000) };
+  const url = await storage.signedUpload(upload.stagingKey, input.size);
+  await transaction(async (sql) => {
+    const owner = await users.lockUser(actor.id, sql);
+    requireUser(owner);
+    assert(await papers.pendingUploadCount(actor.id, sql) < 5, 429, "UPLOAD_LIMIT", "Finish an existing upload or try again in 10 minutes.");
+    await papers.createUpload(upload, sql);
+  });
+  return { uploadId: id, url, expiresAt: upload.expiresAt.toISOString() };
+}
+
