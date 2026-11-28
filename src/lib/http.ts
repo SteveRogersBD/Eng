@@ -42,3 +42,17 @@ export function clientAddress(request: Request): string {
   return "shared";
 }
 
+export async function api(request: Request, work: () => Promise<unknown>, status = 200): Promise<Response> {
+  const headers = { "Cache-Control": "private, no-store", Vary: "Cookie", "X-Content-Type-Options": "nosniff" };
+  try {
+    checkOrigin(request);
+    return Response.json({ data: await work() }, { status, headers });
+  } catch (error) {
+    if (error instanceof z.ZodError) return Response.json({ error: { code: "INVALID_INPUT", message: error.issues[0]?.message ?? "Check the form fields.", fields: error.issues.map((issue) => ({ field: issue.path.join("."), message: issue.message })) } }, { status: 400, headers });
+    if (error instanceof AppError) return Response.json({ error: { code: error.code, message: error.message } }, { status: error.status, headers: { ...headers, ...(error.status === 429 ? { "Retry-After": "900" } : {}) } });
+    const id = crypto.randomUUID();
+    // Do not log SQL, bound values, request bodies, tokens, or provider URLs.
+    console.error(`Repository request ${id} failed (${error instanceof Error ? error.name : "UnknownError"}).`);
+    return Response.json({ error: { code: "INTERNAL_ERROR", message: "The repository could not complete this request. Please try again.", requestId: id } }, { status: 500, headers });
+  }
+}
