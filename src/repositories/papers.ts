@@ -8,3 +8,12 @@ const projection = `p.id,p.owner_id AS "ownerId",u.name AS "ownerName",p.title,p
   ARRAY(SELECT k.name FROM keywords k JOIN paper_keywords pk ON pk.keyword_id=k.id WHERE pk.paper_id=p.id ORDER BY k.name) AS keywords`;
 const uploadProjection = `id,owner_id AS "ownerId",staging_key AS "stagingKey",final_key AS "finalKey",expected_size AS "expectedSize",expected_sha256 AS "expectedSha256",expires_at AS "expiresAt",completed,paper_id AS "paperId"`;
 
+export async function searchPapers(search: Search, ownerId?: string) {
+  const values = [search.q, ownerId ?? null];
+  const where = `($1 = '' OR p.search_document @@ websearch_to_tsquery('english',$1)) AND ($2::uuid IS NULL OR p.owner_id=$2)`;
+  const orders = { newest: "p.publication_date DESC,p.id", oldest: "p.publication_date ASC,p.id", title: "p.title ASC,p.id" };
+  const result = await query<Paper>(`SELECT ${projection} FROM papers p JOIN users u ON u.id=p.owner_id WHERE ${where} ORDER BY ${orders[search.sort]} LIMIT $3 OFFSET $4`, [...values, PAGE_SIZE, (search.page - 1) * PAGE_SIZE]);
+  const count = await query<{ total: number }>(`SELECT count(*)::int AS total FROM papers p WHERE ${where}`, values);
+  return { papers: result.rows, total: count.rows[0].total, page: search.page, pageSize: PAGE_SIZE };
+}
+
