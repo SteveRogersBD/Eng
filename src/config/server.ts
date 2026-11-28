@@ -11,3 +11,6 @@ export function requiredEnv(name: string): string {
   return value;
 }
 
+export function appOrigin(): string {
+  return new URL(requiredEnv("APP_URL")).origin;
+}
