@@ -28,3 +28,7 @@ export async function sessionUser(tokenHash: string): Promise<User | undefined> 
   return (await query<User>(`SELECT u.id,u.email,u.name,u.role,u.active,u.created_at::text AS "createdAt" FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at > now() AND u.active=true`, [tokenHash])).rows[0];
 }
 
+export async function deleteSession(tokenHash: string) {
+  await query(`DELETE FROM sessions WHERE token_hash=$1`, [tokenHash]);
+}
+
