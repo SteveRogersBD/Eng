@@ -6,17 +6,23 @@ const config: NextConfig = {
   serverExternalPackages: ["pg"],
   async headers() {
     const production = process.env.NODE_ENV === "production";
-    const storageOrigin = process.env.S3_ENDPOINT
-      ? new URL(process.env.S3_ENDPOINT).origin
-      : "";
+    const storageOrigins: string[] = [];
+    if (process.env.S3_ENDPOINT) {
+      const endpoint = new URL(process.env.S3_ENDPOINT);
+      storageOrigins.push(endpoint.origin);
+      if (process.env.S3_FORCE_PATH_STYLE === "false" && process.env.S3_BUCKET) {
+        endpoint.hostname = `${process.env.S3_BUCKET}.${endpoint.hostname}`;
+        storageOrigins.push(endpoint.origin);
+      }
+    }
     const connections = [
       "'self'",
-      storageOrigin,
+      ...storageOrigins,
       ...(!production ? ["ws://localhost:*", "ws://127.0.0.1:*"] : []),
     ]
       .filter(Boolean)
       .join(" ");
-    const frames = ["'self'", storageOrigin].filter(Boolean).join(" ");
+    const frames = ["'self'", ...storageOrigins].join(" ");
     return [
       {
         source: "/(.*)",
