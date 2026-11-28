@@ -48,3 +48,7 @@ export async function updatePaper(id: string, input: PaperInput, sql: Sql) {
   await writeRelations(id, input, sql);
 }
 
+export async function deletePaper(id: string, sql: Sql) {
+  await query(`DELETE FROM papers WHERE id=$1`, [id], sql);
+}
+
