@@ -43,3 +43,7 @@ export async function putVerified(key: string, bytes: Buffer) {
   await storageClient().send(new PutObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key, Body: bytes, ContentLength: bytes.length, ContentType: "application/pdf", CacheControl: "private, no-store", ContentDisposition: 'attachment; filename="research-paper.pdf"' }));
 }
 
+export async function deleteFile(key: string) {
+  await storageClient().send(new DeleteObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key }));
+}
+
