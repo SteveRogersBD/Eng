@@ -8,3 +8,7 @@ export async function GET(request: Request, context: Context) {
   return api(request, async () => paperDetails(await authenticated(), uuid.parse((await context.params).id)));
 }
 
+export async function PATCH(request: Request, context: Context) {
+  return api(request, async () => editPaper(await authenticated(), uuid.parse((await context.params).id), await body(request, paperSchema)));
+}
+
