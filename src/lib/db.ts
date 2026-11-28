@@ -38,3 +38,9 @@ export async function transaction<T>(work: (sql: Sql) => Promise<T>): Promise<T>
     throw error;
   } finally { client.release(); }
 }
+
+export async function closePool() {
+  const pool = globalDb.repositoryPool;
+  globalDb.repositoryPool = undefined;
+  if (pool) await pool.end();
+}
