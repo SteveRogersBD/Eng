@@ -60,3 +60,7 @@ export async function pendingUploadCount(ownerId: string, sql: Sql): Promise<num
   return (await query<{ count: number }>(`SELECT count(*)::int AS count FROM uploads WHERE owner_id=$1 AND completed=false AND expires_at>now()`, [ownerId], sql)).rows[0].count;
 }
 
+export async function lockUpload(id: string, sql: Sql): Promise<Upload | undefined> {
+  return (await query<Upload>(`SELECT ${uploadProjection} FROM uploads WHERE id=$1 FOR UPDATE`, [id], sql)).rows[0];
+}
+
