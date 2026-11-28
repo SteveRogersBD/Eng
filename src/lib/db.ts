@@ -26,3 +26,15 @@ export async function query<T extends QueryResultRow>(text: string, values: unkn
   return (sql ?? getPool()).query<T>(text, values);
 }
 
+export async function transaction<T>(work: (sql: Sql) => Promise<T>): Promise<T> {
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    const value = await work(client);
+    await client.query("COMMIT");
+    return value;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
+}
