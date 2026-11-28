@@ -72,3 +72,14 @@ export async function queueCleanup(key: string, sql: Sql, availableAt = new Date
   await query(`INSERT INTO file_cleanup(file_key,available_at) VALUES($1,$2) ON CONFLICT(file_key) DO UPDATE SET available_at=GREATEST(file_cleanup.available_at,excluded.available_at)`, [key,availableAt], sql);
 }
 
+export async function cleanupExpiredUploads(sql: Sql) {
+  const result = await query<Upload>(`DELETE FROM uploads WHERE id IN (SELECT id FROM uploads WHERE expires_at < now()-interval '1 hour' ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED) RETURNING ${uploadProjection}`, [], sql);
+  for (const upload of result.rows) {
+    await queueCleanup(upload.stagingKey, sql);
+    if (!upload.completed) await queueCleanup(upload.finalKey, sql);
+  }
+  await query(`DELETE FROM sessions WHERE expires_at < now()`, [], sql);
+  await query(`DELETE FROM auth_attempts WHERE reset_at < now()`, [], sql);
+  await query(`DELETE FROM invitations WHERE expires_at < now() - interval '30 days'`, [], sql);
+}
+
