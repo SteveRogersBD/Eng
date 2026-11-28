@@ -39,3 +39,7 @@ export async function readUpload(key: string, expectedSize: number): Promise<Buf
   }
 }
 
+export async function putVerified(key: string, bytes: Buffer) {
+  await storageClient().send(new PutObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key, Body: bytes, ContentLength: bytes.length, ContentType: "application/pdf", CacheControl: "private, no-store", ContentDisposition: 'attachment; filename="research-paper.pdf"' }));
+}
+
