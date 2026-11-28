@@ -87,3 +87,7 @@ export async function claimCleanup(sql: Sql) {
   return (await query<{ fileKey: string }>(`SELECT file_key AS "fileKey" FROM file_cleanup WHERE available_at <= now() ORDER BY available_at LIMIT 50 FOR UPDATE SKIP LOCKED`, [], sql)).rows;
 }
 
+export async function finishCleanup(key: string, succeeded: boolean, sql: Sql) {
+  if (succeeded) await query(`DELETE FROM file_cleanup WHERE file_key=$1`, [key], sql);
+  else await query(`UPDATE file_cleanup SET attempts=attempts+1,available_at=now()+interval '15 minutes' WHERE file_key=$1`, [key], sql);
+}
