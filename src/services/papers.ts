@@ -94,3 +94,10 @@ export async function removePaper(actor: User, id: string) {
   });
 }
 
+export async function paperAccess(actor: User, id: string, download: boolean) {
+  requireUser(actor);
+  const paper = await papers.findPaper(id);
+  assert(paper, 404, "NOT_FOUND", "Paper not found.");
+  return { url: await storage.signedDownload(paper.fileKey, id, download), expiresIn: 120 };
+}
+
