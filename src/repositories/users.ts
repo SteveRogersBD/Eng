@@ -50,3 +50,7 @@ export async function lockAdministrators(sql: Sql) {
   await query(`SELECT pg_advisory_xact_lock(73104)`, [], sql);
 }
 
+export async function lockUser(id: string, sql: Sql): Promise<User | undefined> {
+  return (await query<User>(`SELECT ${publicColumns} FROM users WHERE id=$1 FOR UPDATE`, [id], sql)).rows[0];
+}
+
