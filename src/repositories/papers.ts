@@ -43,3 +43,8 @@ export async function createPaper(input: PaperInput, upload: Upload, sql: Sql): 
   return result.rows[0].id;
 }
 
+export async function updatePaper(id: string, input: PaperInput, sql: Sql) {
+  await query(`UPDATE papers SET title=$2,abstract=$3,publication_date=$4,search_terms=$5,updated_at=now() WHERE id=$1`, [id,input.title,input.abstract,input.publicationDate,[...input.authors,...input.keywords].join(" ")], sql);
+  await writeRelations(id, input, sql);
+}
+
