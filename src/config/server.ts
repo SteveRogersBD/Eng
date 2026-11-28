@@ -7,7 +7,12 @@ export const UPLOAD_SECONDS = 10 * 60;
 
 export function requiredEnv(name: string): string {
   const value = process.env[name];
-  if (!value || value.startsWith("replace-")) throw new AppError(503, "CONFIGURATION_REQUIRED", "The repository needs server configuration. Contact the administrator.");
+  if (!value || value.startsWith("replace-"))
+    throw new AppError(
+      503,
+      "CONFIGURATION_REQUIRED",
+      "The repository needs server configuration. Contact the administrator.",
+    );
   return value;
 }
 
