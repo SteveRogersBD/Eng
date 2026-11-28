@@ -36,3 +36,9 @@ export async function authenticated(admin = false) {
   return user;
 }
 
+export function clientAddress(request: Request): string {
+  // Never trust client-supplied forwarding headers on arbitrary deployments.
+  if (process.env.TRUST_VERCEL_PROXY === "true" && process.env.VERCEL === "1") return request.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() || "shared";
+  return "shared";
+}
+
