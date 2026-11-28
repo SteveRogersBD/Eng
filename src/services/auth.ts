@@ -40,3 +40,9 @@ export async function register(input: { email: string; password: string; name: s
   }
 }
 
+export async function inviteUser(actor: User, email: string) {
+  requireAdmin(actor);
+  const token = randomToken();
+  await users.createInvite(email, tokenHash(token));
+  return { token, email, expiresInDays: 7 };
+}
