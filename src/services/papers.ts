@@ -8,3 +8,9 @@ import { assert } from "@/utils/errors";
 import { UPLOAD_SECONDS } from "@/config/server";
 import type { Paper, PaperFile, PaperInput, Search, User } from "@/lib/types";
 
+export function publicPaper(paper: PaperFile): Paper {
+  const { fileKey: _key, fileSha256: _hash, ...metadata } = paper;
+  void _key; void _hash;
+  return metadata;
+}
+
