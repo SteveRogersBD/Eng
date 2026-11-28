@@ -52,3 +52,7 @@ export async function deletePaper(id: string, sql: Sql) {
   await query(`DELETE FROM papers WHERE id=$1`, [id], sql);
 }
 
+export async function createUpload(upload: Omit<Upload, "completed" | "paperId">, sql: Sql) {
+  await query(`INSERT INTO uploads(id,owner_id,staging_key,final_key,expected_size,expected_sha256,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7)`, [upload.id,upload.ownerId,upload.stagingKey,upload.finalKey,upload.expectedSize,upload.expectedSha256,upload.expiresAt], sql);
+}
+
