@@ -16,13 +16,23 @@ export function randomToken(): string {
 }
 
 export function privateKey(value: string): string {
-  return createHmac("sha256", requiredEnv("SESSION_SECRET")).update(value).digest("hex");
+  return createHmac("sha256", requiredEnv("SESSION_SECRET"))
+    .update(value)
+    .digest("hex");
 }
 
 export async function cookieSession() {
   return getIronSession<{ token?: string }>(await cookies(), {
-    cookieName: SESSION_COOKIE, password: requiredEnv("SESSION_SECRET"), ttl: SESSION_SECONDS,
-    cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_SECONDS },
+    cookieName: SESSION_COOKIE,
+    password: requiredEnv("SESSION_SECRET"),
+    ttl: SESSION_SECONDS,
+    cookieOptions: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: SESSION_SECONDS,
+    },
   });
 }
 
@@ -37,7 +47,11 @@ export async function startSession(userId: string) {
   const session = await cookieSession();
   if (session.token) await users.deleteSession(tokenHash(session.token));
   const token = randomToken();
-  await users.createSession(userId, tokenHash(token), new Date(Date.now() + SESSION_SECONDS * 1000));
+  await users.createSession(
+    userId,
+    tokenHash(token),
+    new Date(Date.now() + SESSION_SECONDS * 1000),
+  );
   session.token = token;
   await session.save();
 }
