@@ -64,3 +64,7 @@ export async function lockUpload(id: string, sql: Sql): Promise<Upload | undefin
   return (await query<Upload>(`SELECT ${uploadProjection} FROM uploads WHERE id=$1 FOR UPDATE`, [id], sql)).rows[0];
 }
 
+export async function completeUpload(id: string, paperId: string, sql: Sql) {
+  await query(`UPDATE uploads SET completed=true,paper_id=$2 WHERE id=$1`, [id,paperId], sql);
+}
+
