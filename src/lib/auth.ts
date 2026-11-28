@@ -19,3 +19,10 @@ export function privateKey(value: string): string {
   return createHmac("sha256", requiredEnv("SESSION_SECRET")).update(value).digest("hex");
 }
 
+export async function cookieSession() {
+  return getIronSession<{ token?: string }>(await cookies(), {
+    cookieName: SESSION_COOKIE, password: requiredEnv("SESSION_SECRET"), ttl: SESSION_SECONDS,
+    cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_SECONDS },
+  });
+}
+
