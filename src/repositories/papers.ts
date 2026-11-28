@@ -21,3 +21,8 @@ export async function findPaper(id: string, sql?: Sql): Promise<PaperFile | unde
   return (await query<PaperFile>(`SELECT ${projection},p.file_key AS "fileKey",p.file_sha256 AS "fileSha256" FROM papers p JOIN users u ON u.id=p.owner_id WHERE p.id=$1`, [id], sql)).rows[0];
 }
 
+export async function lockPaper(id: string, sql: Sql) {
+  await query(`SELECT id FROM papers WHERE id=$1 FOR UPDATE`, [id], sql);
+  return findPaper(id, sql);
+}
+
