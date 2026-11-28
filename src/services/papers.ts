@@ -81,3 +81,16 @@ export async function editPaper(actor: User, id: string, input: PaperInput) {
   });
 }
 
+export async function removePaper(actor: User, id: string) {
+  requireUser(actor);
+  await transaction(async (sql) => {
+    const currentActor = await users.lockUser(actor.id, sql);
+    requireUser(currentActor);
+    const paper = await papers.lockPaper(id, sql);
+    assert(paper, 404, "NOT_FOUND", "Paper not found.");
+    requireOwner(currentActor, paper.ownerId);
+    await papers.queueCleanup(paper.fileKey, sql);
+    await papers.deletePaper(id, sql);
+  });
+}
+
