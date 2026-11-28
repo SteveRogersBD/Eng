@@ -2,7 +2,7 @@ import { hash } from "bcryptjs";
 import { z } from "zod";
 import { prompt } from "./prompt";
 import { email, password } from "../src/validators";
-import { getPool, transaction } from "../src/lib/db";
+import { closePool, transaction } from "../src/lib/db";
 import { lockAdministrators } from "../src/repositories/users";
 import { bootstrapAdmin } from "../src/repositories/operators";
 
@@ -15,4 +15,4 @@ async function main() {
   console.log("Administrator created. Sign in with the email and password you supplied.");
 }
 
-main().catch(() => { console.error("Administrator setup failed. Check input, migrations, and whether an active administrator already exists."); process.exitCode = 1; }).finally(async () => { await getPool().end(); });
+main().catch(() => { console.error("Administrator setup failed. Check input, migrations, and whether an active administrator already exists."); process.exitCode = 1; }).finally(closePool);
