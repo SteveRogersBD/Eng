@@ -28,8 +28,10 @@ describe("S3 storage adapter contract", () => {
     expect(sdk.sign.mock.calls[0][2].signableHeaders.has("content-length")).toBe(true);
   });
   it("checks content length and MIME before accepting the object", async () => {
-    sdk.send.mockResolvedValue({ ContentLength: 5000, ContentType: "application/pdf", Body: Readable.from([Buffer.from("abc")]) });
+    const stream = Readable.from([Buffer.from("abc")]);
+    sdk.send.mockResolvedValue({ ContentLength: 5000, ContentType: "application/pdf", Body: stream });
     await expect(storage.readUpload("key", 3)).rejects.toMatchObject({ code: "INVALID_PDF" });
+    expect(stream.destroyed).toBe(true);
     sdk.send.mockResolvedValue({ ContentLength: 3, ContentType: "text/html", Body: Readable.from([Buffer.from("abc")]) });
     await expect(storage.readUpload("key", 3)).rejects.toMatchObject({ code: "INVALID_PDF" });
   });
