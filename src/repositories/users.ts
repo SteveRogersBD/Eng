@@ -45,3 +45,8 @@ export async function listUsers(page: number) {
   return { users: users.rows, total: total.rows[0].total, page, pageSize: 20 };
 }
 
+export async function lockAdministrators(sql: Sql) {
+  // All admin mutations share this transaction-scoped lock, including on multiple instances.
+  await query(`SELECT pg_advisory_xact_lock(73104)`, [], sql);
+}
+
