@@ -26,3 +26,13 @@ export async function lockPaper(id: string, sql: Sql) {
   return findPaper(id, sql);
 }
 
+export async function writeRelations(id: string, input: PaperInput, sql: Sql) {
+  await query(`DELETE FROM paper_authors WHERE paper_id=$1`, [id], sql);
+  await query(`INSERT INTO paper_authors(paper_id,position,name) SELECT $1,ordinality-1,name FROM unnest($2::text[]) WITH ORDINALITY AS a(name,ordinality)`, [id, input.authors], sql);
+  await query(`DELETE FROM paper_keywords WHERE paper_id=$1`, [id], sql);
+  if (input.keywords.length) {
+    await query(`INSERT INTO keywords(name) SELECT unnest($1::text[]) ON CONFLICT (name) DO NOTHING`, [input.keywords], sql);
+    await query(`INSERT INTO paper_keywords(paper_id,keyword_id) SELECT $1,id FROM keywords WHERE name=ANY($2::text[])`, [id, input.keywords], sql);
+  }
+}
+
