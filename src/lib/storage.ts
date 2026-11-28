@@ -14,3 +14,7 @@ export function storageClient(): S3Client {
   });
 }
 
+export async function signedUpload(key: string, size: number): Promise<string> {
+  return getSignedUrl(storageClient(), new PutObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key, ContentType: "application/pdf", ContentLength: size }), { expiresIn: UPLOAD_SECONDS, signableHeaders: new Set(["content-type", "content-length"]) });
+}
+
