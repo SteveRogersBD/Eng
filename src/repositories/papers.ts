@@ -36,3 +36,10 @@ export async function writeRelations(id: string, input: PaperInput, sql: Sql) {
   }
 }
 
+export async function createPaper(input: PaperInput, upload: Upload, sql: Sql): Promise<string> {
+  const result = await query<{ id: string }>(`INSERT INTO papers(owner_id,title,abstract,publication_date,file_key,file_size,file_sha256,search_terms) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+    [upload.ownerId, input.title, input.abstract, input.publicationDate, upload.finalKey, upload.expectedSize, upload.expectedSha256, [...input.authors, ...input.keywords].join(" ")], sql);
+  await writeRelations(result.rows[0].id, input, sql);
+  return result.rows[0].id;
+}
+
