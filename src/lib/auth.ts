@@ -33,3 +33,12 @@ export async function currentUser(): Promise<User | null> {
   return (await users.sessionUser(tokenHash(session.token))) ?? null;
 }
 
+export async function startSession(userId: string) {
+  const session = await cookieSession();
+  if (session.token) await users.deleteSession(tokenHash(session.token));
+  const token = randomToken();
+  await users.createSession(userId, tokenHash(token), new Date(Date.now() + SESSION_SECONDS * 1000));
+  session.token = token;
+  await session.save();
+}
+
