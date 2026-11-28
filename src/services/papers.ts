@@ -40,3 +40,8 @@ export async function beginUpload(actor: User, input: { size: number; sha256: st
   return { uploadId: id, url, expiresAt: upload.expiresAt.toISOString() };
 }
 
+export function validatePdf(bytes: Buffer, expectedHash: string) {
+  assert(/^%PDF-(1\.[0-7]|2\.0)/.test(bytes.subarray(0, 8).toString("ascii")) && bytes.subarray(-1024).toString("ascii").includes("%%EOF"), 400, "INVALID_PDF", "The file does not have a valid PDF signature and ending.");
+  assert(createHash("sha256").update(bytes).digest("hex") === expectedHash, 400, "CHECKSUM_MISMATCH", "The file changed during upload. Select the PDF and try again.");
+}
+
