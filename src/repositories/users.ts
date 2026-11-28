@@ -32,3 +32,10 @@ export async function deleteSession(tokenHash: string) {
   await query(`DELETE FROM sessions WHERE token_hash=$1`, [tokenHash]);
 }
 
+export async function throttle(keyHash: string, limit: number): Promise<boolean> {
+  const result = await query<{ attempts: number }>(`INSERT INTO auth_attempts (key_hash,attempts,reset_at) VALUES ($1,1,now()+interval '15 minutes')
+    ON CONFLICT (key_hash) DO UPDATE SET attempts = CASE WHEN auth_attempts.reset_at <= now() THEN 1 ELSE auth_attempts.attempts + 1 END,
+    reset_at = CASE WHEN auth_attempts.reset_at <= now() THEN now()+interval '15 minutes' ELSE auth_attempts.reset_at END RETURNING attempts`, [keyHash]);
+  return result.rows[0].attempts <= limit;
+}
+
