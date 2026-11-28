@@ -53,3 +53,10 @@ export function PaperForm({ initial }: { initial?: Paper }) {
   </fieldset></form>;
 }
 
+export function EditPaper({ id, userId, admin }: { id: string; userId: string; admin: boolean }) {
+  const { data, error, reload } = useResource<Paper>(`/api/papers/${id}`);
+  if (error) return <div className="notice error" role="alert">{error} <button className="text-button" onClick={reload}>Try again</button></div>;
+  if (!data) return <p role="status">Loading paper…</p>;
+  if (data.ownerId !== userId && !admin) return <div className="notice error">You do not have permission to edit this paper.</div>;
+  return <PaperForm initial={data}/>;
+}
