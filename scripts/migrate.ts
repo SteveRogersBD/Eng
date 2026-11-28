@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { getPool } from "../src/lib/db";
+import { getPool, closePool } from "../src/lib/db";
 
 async function migrate() {
   const client = await getPool().connect();
@@ -24,7 +24,7 @@ async function migrate() {
       } catch (error) { await client.query("ROLLBACK"); throw error; }
       console.log(`Applied ${name}`);
     }
-  } finally { await client.query("SELECT pg_advisory_unlock(73105)"); client.release(); await getPool().end(); }
+  } finally { await client.query("SELECT pg_advisory_unlock(73105)"); client.release(); }
 }
 
-migrate().catch((error) => { console.error(error instanceof Error ? error.message : "Migration failed."); process.exitCode = 1; });
+migrate().catch((error) => { console.error(error instanceof Error ? error.message : "Migration failed."); process.exitCode = 1; }).finally(closePool);
