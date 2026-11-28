@@ -12,3 +12,5 @@ The source of truth is `agents.md` and `user_story.md`. Build one Next.js applic
 8. Document database/storage setup, private-bucket CORS, invitations, administrator bootstrap, synthetic seed data, cleanup, migration, and Vercel deployment. Run all available checks and report external verification limits.
 
 No external deployment or real student data. Make small local Git commits as files and functions are implemented. External database/storage credentials are configuration, never source code.
+
+All implementation phases are complete. Validation includes 43 passing tests, TypeScript, ESLint, a production build, a clean dependency audit, SQL workflows in embedded PostgreSQL, local Chrome checks of public pages and authentication redirects, and production HTTP security checks. GitHub Actions is configured to repeat workflow tests using PostgreSQL 17 through `pg`. README documents the required live-provider configuration and the checks that remain environment-dependent. No external service was provisioned or deployed.
