@@ -3,3 +3,7 @@ import { currentUser } from "@/lib/auth";
 import type { User } from "@/lib/types";
 import { assert } from "@/utils/errors";
 
+export function requireUser(user: User | null | undefined): asserts user is User {
+  assert(user?.active, 401, "UNAUTHENTICATED", "Sign in to access the repository.");
+}
+
