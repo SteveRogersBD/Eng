@@ -4,3 +4,7 @@ import { paperDetails, editPaper, removePaper } from "@/services/papers";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 
+export async function GET(request: Request, context: Context) {
+  return api(request, async () => paperDetails(await authenticated(), uuid.parse((await context.params).id)));
+}
+
