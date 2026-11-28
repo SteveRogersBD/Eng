@@ -22,3 +22,7 @@ export function useResource<T>(path: string) {
   return { data: result?.key === key ? result.data : undefined, error: result?.key === key ? result.error : undefined, reload: () => setRevision((value) => value + 1) };
 }
 
+export function formatDate(date: string): string {
+  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(date));
+}
+
