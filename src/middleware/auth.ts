@@ -12,3 +12,8 @@ export function requireAdmin(user: User | null | undefined): asserts user is Use
   assert(user.role === "ADMIN", 403, "FORBIDDEN", "Administrator access is required.");
 }
 
+export function requireOwner(user: User, ownerId: string) {
+  requireUser(user);
+  assert(user.id === ownerId || user.role === "ADMIN", 403, "FORBIDDEN", "You do not have permission to manage this paper.");
+}
+
