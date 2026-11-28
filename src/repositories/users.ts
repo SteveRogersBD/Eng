@@ -7,3 +7,7 @@ export async function findAccount(email: string, sql?: Sql): Promise<Account | u
   return (await query<Account>(`SELECT ${publicColumns}, password_hash AS "passwordHash" FROM users WHERE email = $1`, [email], sql)).rows[0];
 }
 
+export async function createUser(email: string, name: string, hash: string, sql: Sql): Promise<User> {
+  return (await query<User>(`INSERT INTO users (email, name, password_hash) VALUES ($1,$2,$3) RETURNING ${publicColumns}`, [email, name, hash], sql)).rows[0];
+}
+
