@@ -5,3 +5,9 @@ export const PAGE_SIZE = 12;
 export const SESSION_SECONDS = 7 * 24 * 60 * 60;
 export const UPLOAD_SECONDS = 10 * 60;
 
+export function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value || value.startsWith("replace-")) throw new AppError(503, "CONFIGURATION_REQUIRED", "The repository needs server configuration. Contact the administrator.");
+  return value;
+}
+
