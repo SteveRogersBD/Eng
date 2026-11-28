@@ -58,3 +58,8 @@ export async function activeAdminCount(sql: Sql): Promise<number> {
   return (await query<{ count: number }>(`SELECT count(*)::int AS count FROM users WHERE role='ADMIN' AND active=true`, [], sql)).rows[0].count;
 }
 
+export async function updateUser(id: string, role: Role, active: boolean, sql: Sql): Promise<User> {
+  const result = await query<User>(`UPDATE users SET role=$2,active=$3 WHERE id=$1 RETURNING ${publicColumns}`, [id, role, active], sql);
+  await query(`DELETE FROM sessions WHERE user_id=$1`, [id], sql);
+  return result.rows[0];
+}
