@@ -45,3 +45,26 @@ export function validatePdf(bytes: Buffer, expectedHash: string) {
   assert(createHash("sha256").update(bytes).digest("hex") === expectedHash, 400, "CHECKSUM_MISMATCH", "The file changed during upload. Select the PDF and try again.");
 }
 
+export async function publishPaper(actor: User, uploadId: string, input: PaperInput) {
+  requireUser(actor);
+  return transaction(async (sql) => {
+    const owner = await users.lockUser(actor.id, sql);
+    requireUser(owner);
+    const upload = await papers.lockUpload(uploadId, sql);
+    assert(upload, 404, "NOT_FOUND", "Upload not found.");
+    assert(upload.ownerId === actor.id, 403, "FORBIDDEN", "This upload belongs to another user.");
+    if (upload.completed) {
+      assert(upload.paperId, 409, "PAPER_DELETED", "This uploaded paper has already been deleted.");
+      return { id: upload.paperId };
+    }
+    assert(upload.expiresAt.getTime() > Date.now(), 410, "UPLOAD_EXPIRED", "The upload expired. Select the PDF and try again.");
+    const bytes = await storage.readUpload(upload.stagingKey, upload.expectedSize);
+    validatePdf(bytes, upload.expectedSha256);
+    // Publish an independently written snapshot; a reused staging URL cannot alter the final PDF.
+    await storage.putVerified(upload.finalKey, bytes);
+    const id = await papers.createPaper(input, upload, sql);
+    await papers.completeUpload(upload.id, id, sql);
+    return { id };
+  });
+}
+
