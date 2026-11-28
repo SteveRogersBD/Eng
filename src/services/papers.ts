@@ -14,3 +14,8 @@ export function publicPaper(paper: PaperFile): Paper {
   return metadata;
 }
 
+export async function library(actor: User, search: Search) {
+  requireUser(actor);
+  return papers.searchPapers(search, search.mine ? actor.id : undefined);
+}
+
