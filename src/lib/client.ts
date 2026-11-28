@@ -8,3 +8,17 @@ export async function request<T>(url: string, options: RequestInit = {}): Promis
   return result.data as T;
 }
 
+export function useResource<T>(path: string) {
+  const [revision, setRevision] = useState(0);
+  const key = `${path}:${revision}`;
+  const [result, setResult] = useState<{ key: string; data?: T; error?: string }>();
+  useEffect(() => {
+    const controller = new AbortController();
+    request<T>(path, { signal: controller.signal }).then((data) => setResult({ key, data })).catch((error: Error) => {
+      if (!controller.signal.aborted) setResult({ key, error: error.message });
+    });
+    return () => controller.abort();
+  }, [path, key]);
+  return { data: result?.key === key ? result.data : undefined, error: result?.key === key ? result.error : undefined, reload: () => setRevision((value) => value + 1) };
+}
+
