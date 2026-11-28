@@ -24,7 +24,8 @@ describe("authorization boundaries", () => {
 
 describe("request protection", () => {
   it("rejects missing, cross-origin, and cross-site origins for writes", () => {
-    for (const headers of [{}, { origin: "https://evil.example" }, { origin: "http://localhost:3000", "sec-fetch-site": "cross-site" }]) {
+    const cases: Record<string, string>[] = [{}, { origin: "https://evil.example" }, { origin: "http://localhost:3000", "sec-fetch-site": "cross-site" }];
+    for (const headers of cases) {
       expect(() => checkOrigin(new Request("http://localhost:3000/api/test", { method: "POST", headers }))).toThrow(expect.objectContaining({ status: 403 }));
     }
     expect(() => checkOrigin(new Request("http://localhost:3000/api/test", { method: "POST", headers: { origin: "http://localhost:3000" } }))).not.toThrow();
