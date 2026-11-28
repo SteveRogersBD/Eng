@@ -18,3 +18,24 @@ export async function signedUpload(key: string, size: number): Promise<string> {
   return getSignedUrl(storageClient(), new PutObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key, ContentType: "application/pdf", ContentLength: size }), { expiresIn: UPLOAD_SECONDS, signableHeaders: new Set(["content-type", "content-length"]) });
 }
 
+export async function readUpload(key: string, expectedSize: number): Promise<Buffer> {
+  try {
+    const object = await storageClient().send(new GetObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key }));
+    assert(object.ContentLength === expectedSize && expectedSize <= MAX_PDF_BYTES, 400, "INVALID_PDF", "The uploaded file size does not match.");
+    assert(object.ContentType?.split(";")[0] === "application/pdf", 400, "INVALID_PDF", "Upload a PDF file.");
+    assert(object.Body, 400, "INVALID_PDF", "The upload is empty.");
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of object.Body as AsyncIterable<Uint8Array>) {
+      size += chunk.length;
+      assert(size <= expectedSize && size <= MAX_PDF_BYTES, 400, "INVALID_PDF", "The uploaded file is too large.");
+      chunks.push(Buffer.from(chunk));
+    }
+    assert(size === expectedSize, 400, "INVALID_PDF", "The upload is incomplete.");
+    return Buffer.concat(chunks);
+  } catch (error) {
+    if ((error as { name?: string }).name === "NoSuchKey") throw new AppError(400, "UPLOAD_MISSING", "Upload the PDF before publishing.");
+    throw error;
+  }
+}
+
