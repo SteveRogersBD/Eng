@@ -4,3 +4,21 @@ import { requiredEnv } from "@/config/server";
 const globalDb = globalThis as unknown as { repositoryPool?: Pool };
 export type Sql = Pick<PoolClient, "query">;
 
+export function getPool(): Pool {
+  if (!globalDb.repositoryPool) {
+    const connectionString = requiredEnv("DATABASE_URL");
+    const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, "\n");
+    const url = new URL(connectionString);
+    // pg's connection-string SSL options override the supplied CA, so remove them when a CA is explicit.
+    if (ca) for (const key of ["sslmode", "sslcert", "sslkey", "sslrootcert"]) url.searchParams.delete(key);
+    globalDb.repositoryPool = new Pool({ connectionString: url.toString(),
+      ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
+      max: Math.max(1, Math.min(10, Number(process.env.DATABASE_POOL_SIZE) || 5)),
+      connectionTimeoutMillis: 10000, idleTimeoutMillis: 20000,
+      statement_timeout: 30000,
+    });
+    globalDb.repositoryPool.on("error", () => console.error("An idle database connection failed."));
+  }
+  return globalDb.repositoryPool;
+}
+
