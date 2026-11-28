@@ -17,3 +17,8 @@ export function requireOwner(user: User, ownerId: string) {
   assert(user.id === ownerId || user.role === "ADMIN", 403, "FORBIDDEN", "You do not have permission to manage this paper.");
 }
 
+export async function pageUser(): Promise<User> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  return user;
+}
