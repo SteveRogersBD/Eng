@@ -17,3 +17,7 @@ export async function searchPapers(search: Search, ownerId?: string) {
   return { papers: result.rows, total: count.rows[0].total, page: search.page, pageSize: PAGE_SIZE };
 }
 
+export async function findPaper(id: string, sql?: Sql): Promise<PaperFile | undefined> {
+  return (await query<PaperFile>(`SELECT ${projection},p.file_key AS "fileKey",p.file_sha256 AS "fileSha256" FROM papers p JOIN users u ON u.id=p.owner_id WHERE p.id=$1`, [id], sql)).rows[0];
+}
+
