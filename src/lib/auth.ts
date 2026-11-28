@@ -7,3 +7,7 @@ import type { User } from "@/lib/types";
 
 export const SESSION_COOKIE = "truman_repository";
 
+export function tokenHash(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
