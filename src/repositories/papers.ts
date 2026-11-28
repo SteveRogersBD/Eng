@@ -56,3 +56,7 @@ export async function createUpload(upload: Omit<Upload, "completed" | "paperId">
   await query(`INSERT INTO uploads(id,owner_id,staging_key,final_key,expected_size,expected_sha256,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7)`, [upload.id,upload.ownerId,upload.stagingKey,upload.finalKey,upload.expectedSize,upload.expectedSha256,upload.expiresAt], sql);
 }
 
+export async function pendingUploadCount(ownerId: string, sql: Sql): Promise<number> {
+  return (await query<{ count: number }>(`SELECT count(*)::int AS count FROM uploads WHERE owner_id=$1 AND completed=false AND expires_at>now()`, [ownerId], sql)).rows[0].count;
+}
+
