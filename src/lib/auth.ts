@@ -15,3 +15,7 @@ export function randomToken(): string {
   return randomBytes(32).toString("hex");
 }
 
+export function privateKey(value: string): string {
+  return createHmac("sha256", requiredEnv("SESSION_SECRET")).update(value).digest("hex");
+}
+
