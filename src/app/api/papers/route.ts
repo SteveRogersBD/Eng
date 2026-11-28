@@ -6,6 +6,9 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   return api(request, async () => {
     const actor = await authenticated();
-    return library(actor, searchSchema.parse(Object.fromEntries(new URL(request.url).searchParams)));
+    return library(
+      actor,
+      searchSchema.parse(Object.fromEntries(new URL(request.url).searchParams)),
+    );
   });
 }
