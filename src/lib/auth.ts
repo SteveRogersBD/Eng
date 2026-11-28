@@ -42,3 +42,8 @@ export async function startSession(userId: string) {
   await session.save();
 }
 
+export async function endSession() {
+  const session = await cookieSession();
+  if (session.token) await users.deleteSession(tokenHash(session.token));
+  session.destroy();
+}
