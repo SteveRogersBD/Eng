@@ -19,3 +19,10 @@ export async function library(actor: User, search: Search) {
   return papers.searchPapers(search, search.mine ? actor.id : undefined);
 }
 
+export async function paperDetails(actor: User, id: string): Promise<Paper> {
+  requireUser(actor);
+  const paper = await papers.findPaper(id);
+  assert(paper, 404, "NOT_FOUND", "Paper not found.");
+  return publicPaper(paper);
+}
+
