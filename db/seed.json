@@ -1,0 +1,23 @@
+[
+  {
+    "title": "Reading the River: Landscape and Memory in American Literature",
+    "authors": ["Alex Morgan (Demo)"],
+    "abstract": "This synthetic demonstration paper considers how river landscapes organize memory and belonging in American literature. It models a research abstract for testing search, discovery, and document access in the department repository. It contains no real student research or unpublished findings.",
+    "keywords": ["literature", "american literature", "landscape", "memory"],
+    "publicationDate": "2025-04-15"
+  },
+  {
+    "title": "The Language of Belonging: Rhetoric in Community Archives",
+    "authors": ["Jamie Ellis (Demo)", "Taylor Reed (Demo)"],
+    "abstract": "A synthetic example examining the rhetoric of belonging in imagined community archives. This demonstration record provides sample authors, keywords, and metadata for repository testing. Its accompanying PDF is a clearly labeled test document, not a completed academic study.",
+    "keywords": ["rhetoric", "cultural studies", "archives"],
+    "publicationDate": "2025-03-21"
+  },
+  {
+    "title": "Voice and Revision in the Creative Writing Workshop",
+    "authors": ["Casey Harper (Demo)"],
+    "abstract": "This synthetic record explores a sample question about voice and revision in creative writing workshops. It exists solely to demonstrate the repository’s upload and discovery workflows using approved synthetic material. No claims about actual courses, students, or faculty are made.",
+    "keywords": ["creative writing", "linguistics", "revision"],
+    "publicationDate": "2025-02-10"
+  }
+]
