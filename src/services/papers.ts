@@ -68,3 +68,16 @@ export async function publishPaper(actor: User, uploadId: string, input: PaperIn
   });
 }
 
+export async function editPaper(actor: User, id: string, input: PaperInput) {
+  requireUser(actor);
+  return transaction(async (sql) => {
+    const currentActor = await users.lockUser(actor.id, sql);
+    requireUser(currentActor);
+    const paper = await papers.lockPaper(id, sql);
+    assert(paper, 404, "NOT_FOUND", "Paper not found.");
+    requireOwner(currentActor, paper.ownerId);
+    await papers.updatePaper(id, input, sql);
+    return publicPaper((await papers.findPaper(id, sql))!);
+  });
+}
+
