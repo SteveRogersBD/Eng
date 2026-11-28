@@ -7,3 +7,8 @@ export function requireUser(user: User | null | undefined): asserts user is User
   assert(user?.active, 401, "UNAUTHENTICATED", "Sign in to access the repository.");
 }
 
+export function requireAdmin(user: User | null | undefined): asserts user is User {
+  requireUser(user);
+  assert(user.role === "ADMIN", 403, "FORBIDDEN", "Administrator access is required.");
+}
+
