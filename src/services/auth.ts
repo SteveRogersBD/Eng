@@ -25,3 +25,18 @@ export async function login(input: { email: string; password: string }, address:
   return user;
 }
 
+export async function register(input: { email: string; password: string; name: string; invitation: string }, address: string) {
+  await rateLimitAuth("register", input.email, address);
+  const passwordHash = await hash(input.password, 12);
+  try {
+    return await transaction(async (sql) => {
+      const valid = await users.redeemInvite(input.email, tokenHash(input.invitation), sql);
+      assert(valid, 400, "INVALID_INVITATION", "This invitation is invalid, expired, or already used.");
+      return users.createUser(input.email, input.name, passwordHash, sql);
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === "23505") throw new AppError(409, "ACCOUNT_EXISTS", "This account cannot be created. Try signing in or contact the administrator.");
+    throw error;
+  }
+}
+
