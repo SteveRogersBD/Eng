@@ -3,7 +3,7 @@ import { email } from "../src/validators";
 import { randomToken, tokenHash } from "../src/lib/auth";
 import { createInvite } from "../src/repositories/users";
 import { appOrigin } from "../src/config/server";
-import { getPool } from "../src/lib/db";
+import { closePool } from "../src/lib/db";
 
 async function main() {
   const address = email.parse(process.env.INVITE_EMAIL || await prompt("Invite email: "));
@@ -13,4 +13,4 @@ async function main() {
   console.log(`${appOrigin()}/register#invitation=${token}&email=${encodeURIComponent(address)}`);
 }
 
-main().catch(() => { console.error("Invitation creation failed. Check configuration and the email address."); process.exitCode = 1; }).finally(async () => { await getPool().end(); });
+main().catch(() => { console.error("Invitation creation failed. Check configuration and the email address."); process.exitCode = 1; }).finally(closePool);
