@@ -47,3 +47,9 @@ export async function deleteFile(key: string) {
   await storageClient().send(new DeleteObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key }));
 }
 
+export async function signedDownload(key: string, id: string, download: boolean): Promise<string> {
+  return getSignedUrl(storageClient(), new GetObjectCommand({ Bucket: requiredEnv("S3_BUCKET"), Key: key,
+    ResponseContentType: "application/pdf", ResponseCacheControl: "private, no-store",
+    ResponseContentDisposition: `${download ? "attachment" : "inline"}; filename="paper-${id}.pdf"`,
+  }), { expiresIn: 120 });
+}
