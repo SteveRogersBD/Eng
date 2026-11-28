@@ -18,7 +18,7 @@ async function main() {
     .parse(process.env.ADMIN_NAME || (await prompt("Administrator name: ")));
   const secret = password.parse(
     process.env.ADMIN_PASSWORD ||
-      (await prompt("Password (hidden; 12+ characters): ", true)),
+      (await prompt("Password (hidden; 8+ characters): ", true)),
   );
   const passwordHash = await hash(secret, 12);
   await transaction(async (sql) => {
