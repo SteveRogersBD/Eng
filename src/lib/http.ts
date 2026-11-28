@@ -30,3 +30,9 @@ export async function body<T>(request: Request, schema: z.ZodType<T>): Promise<T
   } finally { reader.releaseLock(); }
 }
 
+export async function authenticated(admin = false) {
+  const user = await currentUser();
+  if (admin) requireAdmin(user); else requireUser(user);
+  return user;
+}
+
