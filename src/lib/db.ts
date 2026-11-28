@@ -22,3 +22,7 @@ export function getPool(): Pool {
   return globalDb.repositoryPool;
 }
 
+export async function query<T extends QueryResultRow>(text: string, values: unknown[] = [], sql?: Sql) {
+  return (sql ?? getPool()).query<T>(text, values);
+}
+
