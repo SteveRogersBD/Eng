@@ -11,3 +11,8 @@ export async function createUser(email: string, name: string, hash: string, sql:
   return (await query<User>(`INSERT INTO users (email, name, password_hash) VALUES ($1,$2,$3) RETURNING ${publicColumns}`, [email, name, hash], sql)).rows[0];
 }
 
+export async function redeemInvite(email: string, tokenHash: string, sql: Sql): Promise<boolean> {
+  const result = await query(`UPDATE invitations SET used_at = now() WHERE email = $1 AND token_hash = $2 AND used_at IS NULL AND expires_at > now() RETURNING id`, [email, tokenHash], sql);
+  return result.rows.length === 1;
+}
+
