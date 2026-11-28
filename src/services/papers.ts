@@ -101,3 +101,17 @@ export async function paperAccess(actor: User, id: string, download: boolean) {
   return { url: await storage.signedDownload(paper.fileKey, id, download), expiresIn: 120 };
 }
 
+export async function cleanupFiles() {
+  await transaction(papers.cleanupExpiredUploads);
+  return transaction(async (sql) => {
+    const files = await papers.claimCleanup(sql);
+    let removed = 0;
+    for (const { fileKey } of files) {
+      let success = false;
+      try { await storage.deleteFile(fileKey); success = true; removed++; }
+      catch { console.error("File cleanup deferred; retry is queued."); }
+      await papers.finishCleanup(fileKey, success, sql);
+    }
+    return { removed, deferred: files.length - removed };
+  });
+}
