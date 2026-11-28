@@ -24,3 +24,7 @@ export async function createSession(userId: string, tokenHash: string, expiresAt
   await query(`INSERT INTO sessions (user_id,token_hash,expires_at) VALUES ($1,$2,$3)`, [userId, tokenHash, expiresAt]);
 }
 
+export async function sessionUser(tokenHash: string): Promise<User | undefined> {
+  return (await query<User>(`SELECT u.id,u.email,u.name,u.role,u.active,u.created_at::text AS "createdAt" FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at > now() AND u.active=true`, [tokenHash])).rows[0];
+}
+
