@@ -26,3 +26,10 @@ export async function cookieSession() {
   });
 }
 
+export async function currentUser(): Promise<User | null> {
+  if (!(await cookies()).has(SESSION_COOKIE)) return null;
+  const session = await cookieSession();
+  if (!session.token) return null;
+  return (await users.sessionUser(tokenHash(session.token))) ?? null;
+}
+
